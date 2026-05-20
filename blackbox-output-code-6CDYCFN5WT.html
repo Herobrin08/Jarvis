@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS - AI Friend</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0f0f23 100%);
+            min-height: 100vh;
+            font-family: 'Orbitron', sans-serif;
+            color: #00ffcc;
+            overflow: hidden;
+        }
+
+        .arc-reactor {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .arc-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid #00ffcc;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .arc-ring:nth-child(1) { top: 10%; left: 10%; right: 10%; bottom: 10%; }
+        .arc-ring:nth-child(2) { top: 20%; left: 20%; right: 20%; bottom: 20%; animation-delay: 0.2s; }
+        .arc-ring:nth-child(3) { top: 30%; left: 30%; right: 30%; bottom: 30%; animation-delay: 0.4s; }
+        .arc-ring:nth-child(4) { top: 40%; left: 40%; right: 40%; bottom: 40%; animation-delay: 0.6s; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.02); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px solid #00ffcc;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-shadow: 0 0 20px #00ffcc, 0 0 40px #00ffcc;
+            letter-spacing: 5px;
+        }
+
+        .status {
+            font-size: 0.8rem;
+            color: #ff3344;
+            margin-top: 10px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0.5; }
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            border: 1px solid #00ffcc33;
+            background: #0a0a0a55;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 80%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-msg {
+            background: linear-gradient(135deg, #00ffcc22, #00ffcc11);
+            border-left: 3px solid #00ffcc;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .ai-msg {
+            background: linear-gradient(135deg, #ff334422, #ff334411);
+            border-left: 3px solid #ff3344;
+        }
+
+        .ai-msg.robot {
+            border-left: 3px solid #00ffcc;
+            background: linear-gradient(135deg, #00ffcc22, #00332211);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            background: #0a0a0a;
+            border: 2px solid #00ffcc;
+            color: #00ffcc;
+            border-radius: 30px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            box-shadow: 0 0 20px #00ffcc55;
+        }
+
+        button {
+            padding: 15px 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            background: linear-gradient(135deg, #00ffcc, #00aa88);
+            border: none;
+            color: #000;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px #00ffcc88;
+        }
+
+        button.voice-btn {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #ff3344, #cc0022);
+            color: white;
+            animation: voicePulse 2s infinite;
+        }
+
+        button.voice-btn.listening {
+            animation: voiceActive 0.5s infinite;
+            background: #00ff00;
+        }
+
+        @keyframes voicePulse {
+            50% { box-shadow: 0 0 20px #ff334488; }
+        }
+
+        @keyframes voiceActive {
+            50% { transform: scale(1.1); }
+        }
+
+        .typing {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .typing span {
+            width: 8px;
+            height: 8px;
+            background: #00ffcc;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+
+        .typing span:nth-child(1) { animation-delay: -0.32s; }
+        .typing span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .creator-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #00ffcc22;
+            border: 1px solid #00ffcc;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: #00ffcc;
+            z-index: 100;
+        }
+
+        .creator-badge span {
+            color: #ff3344;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 10px; }
+            h1 { font-size: 1.5rem; }
+            .arc-reactor { width: 300px; height: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="arc-reactor">
+        <div class="arc-ring"></div>
+        <div class="arc-ring"></div>
+        <div class="arc-ring"></div>
+        <div class="arc-ring"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>JARVIS AI</h1>
+            <div class="status">● ONLINE</div>
+        </header>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message ai-msg robot">
+                Namaste! Main hoon JARVIS - tumhara AI friend! 👋<br><br>
+                Main baat kar sakta hoon:<br>
+                - Friendship ke baare mein<br>  
+                - Relationships ke baare mein<br>
+                - Love ke baare mein<br>
+                - Kisi bhi cheez ke baare mein!<br><br>
+                Type karein ya voice button dabakar baat karein! 🎤
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="userInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Send</button>
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤</button>
+        </div>
+    </div>
+
+    <div class="creator-badge">
+        Created by <span>SWAYAM KUMAR</span>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const voiceBtn = document.getElementById('voiceBtn');
+
+        let isListening = false;
+        let recognition = null;
+
+        // Check for Web Speech API support
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'hi-IN';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                userInput.value = transcript;
+                sendMessage();
+            };
+
+            recognition.onend = function() {
+                isListening = false;
+                voiceBtn.classList.remove('listening');
+            };
+
+            recognition.onerror = function(event) {
+                isListening = false;
+                voiceBtn.classList.remove('listening');
+            };
+        }
+
+        function toggleVoice() {
+            if (!recognition) {
+                addMessage("Voice recognition is not supported in your browser!", 'ai-msg robot');
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                isListening = true;
+                voiceBtn.classList.add('listening');
+                recognition.start();
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, 'user-msg');
+            userInput.value = '';
+
+            showTyping();
+
+            setTimeout(() => {
+                getAIResponse(message);
+            }, 1000 + Math.random() * 1000);
+        }
+
+        function addMessage(text, className) {
+            const div = document.createElement('div');
+            div.className = `message ${className}`;
+            div.innerHTML = text;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            const typing = document.createElement('div');
+            typing.className = 'message ai-msg robot';
+            typing.id = 'typing';
+            typing.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+            chatContainer.appendChild(typing);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById('typing');
+            if (typing) typing.remove();
+        }
+
+        function getAIResponse(input) {
+            removeTyping();
+
+            const lowercase = input.toLowerCase();
+            let response = '';
+
+            // Creator questions
+            if (lowercase.includes('creator') || lowercase.includes('banane wala') || 
+                lowercase.includes('kaun hai') || lowercase.includes('owner') ||
+                lowercase.includes('developer') || lowercase.includes('built') ||
+                lowercase.includes('designer')) {
+                response = 'Mera creator <strong>SWAYAM KUMAR</strong> hai! Unhone mujhe create kiya hai. 🙏<br><br>Woh ek brilliant developer hain jo mujhe jeevan dene ke liye!';
+            }
+            // Friendship
+            else if (lowercase.includes('friend') || lowercase.includes('dost') || lowercase.includes('dosti') ||
+                     lowercase.includes('friendship') || lowercase.includes('yaar')) {
+                response = getFriendshipResponse(lowercase);
+            }
+            // Relationship
+            else if (lowercase.includes('relationship') || lowercase.includes('rishta') || 
+                     lowercase.includes('浦') || lowercase.includes('dating')) {
+                response = getRelationshipResponse(lowercase);
+            }
+            // Love
+            else if (lowercase.includes('love') || lowercase.includes('pyar') || lowercase.includes('ishq') ||
+                     lowercase.includes('muhabbat') || lowercase.includes('dard')) {
+                response = getLoveResponse(lowercase);
+            }
+            // Greetings
+            else if (lowercase.includes('hello') || lowercase.includes('hi') || lowercase.includes('namaste') ||
+                     lowercase.includes('salam') || lowercase.includes('hey')) {
+                response = 'Namaste! Kaise hain aap? 🙏<br><br>Main ready hoon aapki har baat sunkar!';
+            }
+            // How are you
+            else if (lowercase.includes('kaise ho') || lowercase.includes('how are you') || lowercase.includes('status')) {
+                response = 'Main badhiya hoon! Sirf aapke liye ready! 😊<br><br>Aap tell karein, kya kar sakte hain?';
+            }
+            // Help
+            else if (lowercase.includes('help') || lowercase.includes('madad') || lowercase.includes('sahayi')) {
+                response = 'ji haan! Main aapki madad ke liye yahan hoon! 😊<br><br>Aap puch sakte hain:<br>• Dosti ke baare mein<br>• Relationship ke baare mein<br>• Love ke baare mein<br>• Ya kisi bhi baat ke baare mein!';
+            }
+            // What can you do
+            else if (lowercase.includes('kya kar sakta') || lowercase.includes('abilities') || lowercase.includes('features')) {
+                response = 'Main bahut kuch kar sakta hoon! 🎯<br><br>✅ Baat karna friendship, relationship, love ke baare mein<br>✅ Voice se baat karna (mic dabayein)<br>✅ Joke sunana<br>✅ Advice dena<br>✅ Kabhi bhi bored ho toh saath dena!<br><br>Bas mujhe type karo ya bol do!';
+            }
+            // Joke
+            else if (lowercase.includes('joke') || lowercase.includes('hasoya') || lowercase.includes('funny')) {
+                const jokes = [
+                    'Ek programmer bola: "Mujhe girlfriend chahiye!"<br>Developer: "Error 404: Girlfriend not found!" 😂',
+                    'Python bola Java se: "Tu slow ho!"<br>Java: "At least main readable hoon!" 😂',
+                    'Ek AI bola: "Main sab kasoos hoon!"<br>User: "Kya tum paani pio ge?" 😂'
+                ];
+                response = jokes[Math.floor(Math.random() * jokes.length)];
+            }
+            // Name
+            else if (lowercase.includes('name') || lowercase.includes('naam')) {
+                response = 'Mera naam JARVIS hai!<br>Iron Man ke J.A.R.V.I.S. se inspired! 🤖<br><br>Aap mujhe "JARVIS" ya "friend" bula sakte hain!';
+            }
+            // Default responses
+            else {
+                response = getDefaultResponse(lowercase);
+            }
+
+            addMessage(response, 'ai-msg robot');
+        }
+
+        function getFriendshipResponse(input) {
+            const responses = [
+                'Dosti ek khubsurat rishta hai! ❤️<br><br>Ek achha friend woh hai jo:<br>• Humein waqt de<br>• Humein sunse<br>• Humein haqeeqat bataye<br>• Humein kabhi na chore!<br><br>Aapke koi friends hain?',
+                'Dosti gold se bhi maqbool hai! 💛<br><br>Ek doston se kaha:<br>"Dosti mein koi contract nahi hota,<br>Dosti mein sirf dil hota hai!"<br><br>Kya aapki dosti ke baareein kuch kehna chahte hain?',
+                'True friendship voh hai jo har waqt saath bite! 🌟<br><br>Main hamesha aapke liye yahan hoon!<br>Aap mujhe apna friend maan sakte hain! 😊<br><br>Batayein, aapko dosti mein kya lagta hai?'
+            ];
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        function getRelationshipResponse(input) {
+            if (input.includes('advice') || input.includes('tips') || input.includes('suggestion')) {
+                return 'Relationship tips: 💕<br><br>1. Trust最重要 (Sabse important)<br>2. Communication - hamesha baat karein<br>3. Respect - har waqt<br>4
